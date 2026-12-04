@@ -74,6 +74,20 @@ describe('$returningId', () => {
 		expect(result).toStrictEqual([{ id: 1 }, { id: 2 }]);
 	});
 
+	test('insert $returningId: serial as id, batch insert with auto_increment_increment > 1', async ({ db }) => {
+		await db.execute(sql`set session auto_increment_increment = 5, auto_increment_offset = 2`);
+		try {
+			const result = await db.insert(usersTable).values([{ name: 'John' }, { name: 'John1' }, { name: 'John2' }])
+				.$returningId();
+			expect(result).toStrictEqual([{ id: 2 }, { id: 7 }, { id: 12 }]);
+
+			const rows = await db.select({ id: usersTable.id }).from(usersTable).orderBy(usersTable.id);
+			expect(rows).toStrictEqual(result);
+		} finally {
+			await db.execute(sql`set session auto_increment_increment = 1, auto_increment_offset = 1`);
+		}
+	});
+
 	test('insert $returningId: $default as primary key', async ({ db }) => {
 		const uniqueKeys = ['ao865jf3mcmkfkk8o5ri495z', 'dyqs529eom0iczo2efxzbcut'];
 		let iterator = 0;
