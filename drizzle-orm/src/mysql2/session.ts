@@ -66,10 +66,20 @@ export class MySql2Session<
 			if (mode !== 'raw') return raw.then((data) => data[0]);
 			if (!mapper) return raw;
 
-			return raw.then(([res]: [any, FieldPacket[]]) => ({
-				insertId: res.insertId,
-				affectedRows: res.affectedRows,
-			}));
+			return raw.then(async ([res]: [any, FieldPacket[]]) => {
+				// ids of a multi-row insert are `auto_increment_increment` apart, 1 is only the default
+				const autoIncrementIncrement = res.affectedRows > 1 && (mapper as any).usesAutoIncrement
+					? Number(
+						((await client.query<RowDataPacket[]>('select @@auto_increment_increment as v'))[0] as RowDataPacket[])[0]!
+							.v,
+					)
+					: 1;
+				return {
+					insertId: res.insertId,
+					affectedRows: res.affectedRows,
+					autoIncrementIncrement,
+				};
+			});
 		};
 
 		const iterator = async function*(params: any[] = []): AsyncGenerator<any> {
