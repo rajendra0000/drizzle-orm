@@ -3,7 +3,7 @@ name: fork mysql returning test
 on:
   workflow_dispatch:
   push:
-    branches: [fix/mysql-returning-id-auto-increment-increment]
+    branches: [fix/mysql-returning-id-auto-increment-increment, ctrl/no-fix-returning-id]
 
 permissions:
   contents: read
