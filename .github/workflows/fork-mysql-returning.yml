@@ -3,7 +3,7 @@ name: fork mysql returning test
 on:
   workflow_dispatch:
   push:
-    branches: [fix/mysql-returning-id-auto-increment-increment]
+    branches: [test/returning-id-proxy-driver]
 
 permissions:
   contents: read
@@ -42,4 +42,4 @@ jobs:
       - run: pnpm turbo run build --filter drizzle-seed
       - name: Run mysql-returning test
         working-directory: integration-tests
-        run: pnpm vitest run --reporter=verbose tests/mysql/default/mysql-returning.test.ts
+        run: pnpm vitest run --reporter=verbose tests/mysql/default/mysql-returning.test.ts tests/mysql/default/mysql-returning-proxy.test.ts
