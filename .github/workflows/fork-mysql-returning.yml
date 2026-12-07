@@ -37,8 +37,9 @@ jobs:
         with:
           node-version: '24'
           package-manager-cache: false
-      - run: pnpm install --frozen-lockfile --filter 'integration-tests...' --filter 'drizzle-orm...'
+      - run: pnpm install --frozen-lockfile --filter 'integration-tests...' --filter 'drizzle-orm...' --filter 'drizzle-seed...'
       - run: pnpm build:orm
+      - run: pnpm turbo run build --filter drizzle-seed
       - name: Run mysql-returning test
         working-directory: integration-tests
         run: pnpm vitest run --reporter=verbose tests/mysql/default/mysql-returning.test.ts
